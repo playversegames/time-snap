@@ -85,7 +85,7 @@ function hostStep(){if(R&&U&&R.host===U.uid&&R.st==="res"&&R.rd>=R.rounds&&R.ra&
  let best="",bs=1e9;for(const u in R.pl){const s=sc(u);if(s<bs){bs=s;best=u}}
  const o={st:"res",win:best,ra:serverTimestamp()};if(best)o["sc."+best]=increment(1);
  updateDoc(ref,o).catch(()=>{}).finally(()=>{busy=0})}
-const eMsg=e=>"⚠ Score not saved ("+((e&&e.code)||"error")+"). If this keeps happening, check the Firestore rules for timesnap.";
+const eMsg=e=>"⚠ Score not saved ("+((e&&e.code)||"error")+"). Please try again in a moment.";
 async function recBest(f,val){try{await runTransaction(fs,async t=>{const r=doc(fs,"timesnap",U.uid),x=await t.get(r),d=x.exists()?x.data():{};if(d[f]!=null&&d[f]<=val)return;t.set(r,{...d,name:NM,[f]:val,at:serverTimestamp()})});E("se").textContent=""}catch(e){E("se").textContent=eMsg(e)}}
 async function record(){const sc=R.sc||{},mx=Math.max(0,...Object.values(sc)),won=mx>0&&sc[U.uid]===mx;
  try{await runTransaction(fs,async t=>{const r=doc(fs,"timesnap",U.uid),x=await t.get(r),d=x.exists()?x.data():{};t.set(r,{...d,name:NM,wins:(d.wins||0)+(won?1:0),played:(d.played||0)+1,at:serverTimestamp()})});E("se").textContent=""}catch(e){E("se").textContent=eMsg(e)}}

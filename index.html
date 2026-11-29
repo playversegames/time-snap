@@ -51,7 +51,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;margin-top:18px}
 </div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 import{getFirestore,doc,setDoc,getDoc,updateDoc,onSnapshot,serverTimestamp,increment,runTransaction,collection,query,orderBy,limit,getDocs,deleteField}from"https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDHcp44KXR6Gax_Vf3fwdinWBgJB4l_92Y",authDomain:"clue-rush-a7bbe.firebaseapp.com",projectId:"clue-rush-a7bbe",storageBucket:"clue-rush-a7bbe.firebasestorage.app",messagingSenderId:"439710542707",appId:"1:439710542707:web:b55e0a8f2c309b86e8b306"}),auth=getAuth(app),fs=getFirestore(app);
 const E=id=>document.getElementById(id),V=E("v"),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -142,8 +142,7 @@ function render(){
  const mx=Math.max(0,...Object.values(R.sc)),ws=names().filter(u=>R.sc[u]===mx&&mx>0).map(u=>esc(R.pl[u])).join(" & ");
  V.innerHTML=`<div class="card"><h2 style="margin:4px 0">${ws?"🏆 "+ws+" won!":"It’s a draw"}</h2>${board()}${host?`<button class="btn" data-a="again">Play again</button>`:`<p class="mut">Waiting for the host…</p>`}<button class="ghost" data-a="leave">Back to menu</button></div>`}
 V.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
- if(a==="signin"){const pr=new GoogleAuthProvider();try{await signInWithPopup(auth,pr)}catch(x){const c=x&&x.code;if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment")signInWithRedirect(auth,pr);else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request"){msg="Sign-in failed. Please try again.";render()}}}
- else if(a==="solo")solo(v);else if(a==="snext")snext();else if(a==="sagain")solo(S.m);else if(a==="sexit"){S=null;render()}
+ if(a==="solo")solo(v);else if(a==="snext")snext();else if(a==="sagain")solo(S.m);else if(a==="sexit"){S=null;render()}
  else if(a==="mode"){mode=v;render()}else if(a==="rounds"){rounds=+v;render()}else if(a==="create")create();
  else if(a==="join")join(E("ci").value);else if(a==="lb")loadLb(v);
  else if(a==="share"){const t=`Join my Time Snap game! Code: ${code}\n${location.origin+location.pathname}?room=${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t)}catch(x){}b.textContent="Copied ✓"}}
@@ -151,7 +150,7 @@ V.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.
  else if(a==="again"){mine=[];rec="";updateDoc(ref,{st:"lobby",rd:0,stops:{},win:"",sc:Object.fromEntries(names().map(u=>[u,0]))}).catch(()=>{})}
  else if(a==="leave"){if(R&&R.st==="lobby"&&R.host!==U.uid)updateDoc(ref,{["pl."+U.uid]:deleteField(),["sc."+U.uid]:deleteField()}).catch(()=>{});leave();render()}};
 /* sign in */
-onAuthStateChanged(auth,async u=>{AR=1;if(u&&!u.isAnonymous){U=u;NM=String(u.displayName||(u.email||"Player").split("@")[0]).split(" ")[0].slice(0,12);E("so").classList.remove("hide");render();sync();const q=new URLSearchParams(location.search).get("room");if(q&&!R)join(q)}else{U=null;E("so").classList.add("hide");render();location.replace("/?next="+encodeURIComponent(location.pathname+location.search))}});
+onAuthStateChanged(auth,async u=>{AR=1;if(u&&!u.isAnonymous){U=u;NM=String(u.displayName||(u.email||"Player").split("@")[0]).trim().slice(0,24);E("so").classList.remove("hide");render();sync();const q=new URLSearchParams(location.search).get("room");if(q&&!R)join(q)}else{U=null;E("so").classList.add("hide");render();location.replace("/?next="+encodeURIComponent(location.pathname+location.search))}});
 E("so").onclick=()=>signOut(auth).finally(()=>location.reload());
 render();
 </script>
